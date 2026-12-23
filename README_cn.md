@@ -83,6 +83,15 @@ Keymote-Android/
 
 工程配置：minSdk 28 / targetSdk 34，Kotlin 1.9.24，AGP 8.5.2，Jetpack Compose BOM 2024.06.00。
 
+## 发版
+
+推送 `v*` 标签（如 `v1.0.1`）即触发 Release CI：从标签读取版本名、按提交数生成 `versionCode`，构建已签名的 release APK 并附加到 GitHub Release。
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
 ## 对端服务启动
 
 ```bash

@@ -83,6 +83,15 @@ Keymote-Android/
 
 Config: minSdk 28 / targetSdk 34, Kotlin 1.9.24, AGP 8.5.2, Jetpack Compose BOM 2024.06.00.
 
+## Release
+
+Pushing a `v*` tag (e.g. `v1.0.1`) triggers the Release CI: it reads the version name from the tag, derives `versionCode` from the commit count, builds a signed release APK, and attaches it to a GitHub Release.
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
 ## Peer-side setup
 
 ```bash
