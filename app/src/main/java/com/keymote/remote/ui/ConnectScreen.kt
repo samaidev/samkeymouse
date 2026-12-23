@@ -315,16 +315,18 @@ private fun PairedRow(
     val kindText = stringResource(
         if (device.kind == TransportKind.BT) R.string.device_kind_bt else R.string.device_kind_pc
     )
-    val statusText = stringResource(R.string.device_status_works)
     val timeText = if (device.lastUsed == 0L)
         stringResource(R.string.never_used) else formatTime(device.lastUsed)
+    // 蓝牙条目：标题=设备名，副标题=MAC；局域网条目：标题=类型标签+主机，副标题=ip:端口
+    val title = if (device.kind == TransportKind.BT)
+        device.name else "$kindText · ${device.name}"
     KCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(device.name, color = K.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, color = K.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "$kindText · $statusText · $timeText",
-                    color = K.Green,
+                    "${device.address} · $timeText",
+                    color = K.TextSecondary,
                     fontSize = 13.sp
                 )
             }
