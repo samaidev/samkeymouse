@@ -68,12 +68,12 @@ fun ConnectScreen(vm: MainViewModel) {
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(Modifier.height(8.dp))
-            val fallback = stringResource(R.string.device_default)
+            Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(R.string.connect_desc, vm.paired.firstOrNull()?.name ?: fallback),
+                stringResource(R.string.connect_hint),
                 color = K.TextSecondary,
-                fontSize = 15.sp
+                fontSize = 15.sp,
+                lineHeight = 21.sp
             )
         }
 
@@ -212,7 +212,7 @@ private fun PairedRow(
     val timeText = if (device.lastUsed == 0L)
         stringResource(R.string.never_used) else formatTime(device.lastUsed)
     KCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(device.name, color = K.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text(

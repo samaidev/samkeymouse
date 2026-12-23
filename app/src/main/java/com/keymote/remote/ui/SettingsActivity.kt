@@ -84,7 +84,7 @@ private fun SettingsScreen(settings: AppSettings, save: (AppSettings) -> Unit) {
 
         SectionLabel(stringResource(R.string.layout_section))
         KCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(settings.layout, color = K.TextPrimary, fontSize = 18.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = { showLayout = true }) {
                     Text(stringResource(R.string.change), color = K.Orange, fontWeight = FontWeight.SemiBold)

@@ -22,6 +22,7 @@
 
     <!-- Connect -->
     <string name="connect_desc">Could not reach %1$s. Pick a device below to try again.</string>
+    <string name="connect_hint">Pick a device below to reconnect.</string>
     <string name="connect_new">+ Connect a new device</string>
     <string name="paired_section">PAIRED WITH THIS PHONE</string>
     <string name="other_paired">Other paired devices (%1$d)</string>

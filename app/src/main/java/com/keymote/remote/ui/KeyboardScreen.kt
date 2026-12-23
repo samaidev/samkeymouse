@@ -62,12 +62,12 @@ fun KeyboardScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         KCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.live_typing), color = K.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 stringResource(R.string.live_typing_desc),
-                color = K.TextSecondary, fontSize = 14.sp
+                color = K.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             TextField(
                 value = text,
                 onValueChange = { new ->
@@ -88,10 +88,10 @@ fun KeyboardScreen(vm: MainViewModel) {
                     unfocusedTextColor = K.TextPrimary
                 )
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 stringResource(R.string.layout_line, vm.settings.layout),
-                color = K.TextSecondary, fontSize = 13.sp
+                color = K.TextSecondary, fontSize = 13.sp, lineHeight = 18.sp
             )
         }
 

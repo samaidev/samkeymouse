@@ -53,23 +53,23 @@ fun MicScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         KCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.mic_title), color = K.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             when {
                 target == null -> Text(
                     stringResource(R.string.mic_no_target),
-                    color = K.TextSecondary, fontSize = 15.sp
+                    color = K.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp
                 )
                 btOnly -> Text(
                     stringResource(R.string.mic_bt_only),
-                    color = K.TextSecondary, fontSize = 15.sp
+                    color = K.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp
                 )
                 running -> Text(
                     stringResource(R.string.mic_running, host ?: "-", MicStreamer.DEFAULT_PORT, MicStreamer.packetCount.get()),
-                    color = K.Green, fontSize = 15.sp
+                    color = K.Green, fontSize = 15.sp, lineHeight = 21.sp
                 )
                 else -> Text(
                     stringResource(R.string.mic_idle, host ?: "-"),
-                    color = K.TextSecondary, fontSize = 15.sp
+                    color = K.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp
                 )
             }
         }

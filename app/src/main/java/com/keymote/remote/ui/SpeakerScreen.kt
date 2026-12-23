@@ -46,16 +46,16 @@ fun SpeakerScreen() {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         KCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.speaker_title), color = K.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             if (running) {
                 Text(
                     stringResource(R.string.speaker_running, AudioReceiver.DEFAULT_PORT, AudioReceiver.packetCount.get()),
-                    color = K.Green, fontSize = 15.sp
+                    color = K.Green, fontSize = 15.sp, lineHeight = 21.sp
                 )
             } else {
                 Text(
                     stringResource(R.string.speaker_idle, AudioReceiver.DEFAULT_PORT),
-                    color = K.TextSecondary, fontSize = 15.sp
+                    color = K.TextSecondary, fontSize = 15.sp, lineHeight = 21.sp
                 )
             }
         }
@@ -63,6 +63,7 @@ fun SpeakerScreen() {
         Spacer(Modifier.height(16.dp))
         KCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.volume), color = K.TextSecondary, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
             Slider(
                 value = volume,
                 onValueChange = {
@@ -72,7 +73,7 @@ fun SpeakerScreen() {
                 enabled = !muted
             )
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 KSwitch(checked = muted, onCheckedChange = {
                     muted = it
                     AudioReceiver.setMute(it)

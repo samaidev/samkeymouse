@@ -22,6 +22,7 @@
 
     <!-- Connect -->
     <string name="connect_desc">无法连接到 %1$s。请在下方选择一台设备重试。</string>
+    <string name="connect_hint">请在下方选择一台设备重试。</string>
     <string name="connect_new">+ 连接新设备</string>
     <string name="paired_section">已与本机配对</string>
     <string name="other_paired">其他已配对设备（%1$d）</string>

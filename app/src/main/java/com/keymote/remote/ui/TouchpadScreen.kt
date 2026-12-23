@@ -37,7 +37,7 @@ fun TouchpadScreen(vm: MainViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         KCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.air_mouse), color = K.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.air_mouse_desc), color = K.TextSecondary, fontSize = 13.sp)
