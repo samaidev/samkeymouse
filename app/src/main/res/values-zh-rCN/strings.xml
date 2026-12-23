@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">samkeymouse</string>
+    <string name="app_name">SamKeyMouse</string>
 
     <!-- Common -->
     <string name="cancel">取消</string>
@@ -32,6 +32,19 @@
     <string name="add_title">添加设备</string>
     <string name="add_wifi">局域网（同一 WiFi，IP:端口）</string>
     <string name="add_bt">蓝牙（扫描周边设备）</string>
+    <string name="add_hid">蓝牙 HID 键鼠（免服务端）</string>
+    <string name="hid_title">HID 设备</string>
+    <string name="hid_desc">本机作为标准蓝牙键盘/鼠标，对端无需安装服务端；请先在系统蓝牙设置中配对。</string>
+    <string name="device_kind_hid">HID 键鼠</string>
+    <string name="hid_start">启动键鼠服务</string>
+    <string name="hid_stop">停止</string>
+    <string name="hid_stopped_title">键鼠服务未启动</string>
+    <string name="hid_stopped_desc">启动后，本机才会作为蓝牙键盘/鼠标出现在其他设备上。</string>
+    <string name="hid_starting_title">启动中…</string>
+    <string name="hid_ready_title">键鼠服务运行中</string>
+    <string name="hid_ready_desc">本机已呈现为蓝牙键鼠，在下方选择已配对设备连接。</string>
+    <string name="hid_notif_title">HID 键鼠运行中</string>
+    <string name="hid_notif_text">本机正作为蓝牙键盘/鼠标工作</string>
     <string name="wifi_title">局域网设备</string>
     <string name="wifi_hint">例如 192.168.1.20:5555</string>
     <string name="wifi_desc">端口留空默认 5555，需与对端服务一致。</string>
@@ -62,6 +75,13 @@
     <string name="layout_line">布局：%1$s。请与对端设备（设置中）切换的布局保持一致。</string>
     <string name="modifiers_hint">修饰键 · 点按=下一按键，点按两次=锁定</string>
     <string name="keys_section">按键</string>
+    <string name="shortcuts_windows">快捷键 · Windows / Linux</string>
+    <string name="shortcuts_mac">快捷键 · Mac</string>
+    <string name="send_section">输入后一次性发送</string>
+    <string name="send_hint_text">在此写入或粘贴文本，一次性发送</string>
+    <string name="password_mode">密码模式</string>
+    <string name="send_text">发送文本</string>
+    <string name="paste_clipboard">粘贴</string>
 
     <!-- Speaker -->
     <string name="speaker_title">音箱</string>
@@ -94,6 +114,25 @@
     <string name="air_mouse_speed">空鼠速度</string>
     <string name="volume_section">手机音量键</string>
     <string name="volume_map">音量键映射到对端设备</string>
+    <string name="vol_phone">本机音量</string>
+    <string name="vol_computer">电脑音量</string>
+    <string name="vol_page">翻页（上一页/下一页）</string>
+    <string name="vol_arrow">方向键上下</string>
+    <string name="section_scanner">扫码器</string>
+    <string name="scanner_enter">扫码后自动回车</string>
+    <string name="section_typing">打字速度</string>
+    <string name="typing_fast">快</string>
+    <string name="typing_normal">标准</string>
+    <string name="typing_careful">稳妥</string>
+    <string name="typing_hint">长文本若出现丢字，请选择“稳妥”。</string>
+    <string name="section_connection">连接</string>
+    <string name="auto_reconnect">自动重连上次设备</string>
+    <string name="vibrate_key">按键时震动</string>
+    <string name="keep_awake">保持电脑不睡眠</string>
+    <string name="section_language">语言</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
     <string name="layout_dialog">键盘布局</string>
 
     <!-- 通知 -->

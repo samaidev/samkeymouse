@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">samkeymouse</string>
+    <string name="app_name">SamKeyMouse</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
@@ -32,6 +32,19 @@
     <string name="add_title">Add a device</string>
     <string name="add_wifi">Wi-Fi (same network, IP:port)</string>
     <string name="add_bt">Bluetooth (scan nearby)</string>
+    <string name="add_hid">Bluetooth HID keyboard/mouse (no server)</string>
+    <string name="hid_title">HID device</string>
+    <string name="hid_desc">The phone acts as a standard Bluetooth keyboard/mouse; the peer needs no server app. Pair it in system Bluetooth settings first.</string>
+    <string name="device_kind_hid">HID keyboard/mouse</string>
+    <string name="hid_start">Start Keymote</string>
+    <string name="hid_stop">Stop</string>
+    <string name="hid_stopped_title">Keymote is stopped</string>
+    <string name="hid_stopped_desc">Start it to appear to other devices as a keyboard and touchpad.</string>
+    <string name="hid_starting_title">Starting…</string>
+    <string name="hid_ready_title">Keymote active</string>
+    <string name="hid_ready_desc">This phone shows up as a Bluetooth keyboard/mouse. Pick a paired device below to connect.</string>
+    <string name="hid_notif_title">HID Keymote running</string>
+    <string name="hid_notif_text">This phone is acting as a Bluetooth keyboard/mouse</string>
     <string name="wifi_title">Wi-Fi device</string>
     <string name="wifi_hint">e.g. 192.168.1.20:5555</string>
     <string name="wifi_desc">Leave the port empty to use 5555; it must match the peer service.</string>
@@ -62,6 +75,13 @@
     <string name="layout_line">Layout: %1$s. Keep it the same as the layout switched on at the connected device (Settings).</string>
     <string name="modifiers_hint">MODIFIERS · TAP = NEXT KEY, TAP TWICE = LOCK</string>
     <string name="keys_section">KEYS</string>
+    <string name="shortcuts_windows">Shortcuts · Windows / Linux</string>
+    <string name="shortcuts_mac">Shortcuts · Mac</string>
+    <string name="send_section">Type, then send</string>
+    <string name="send_hint_text">Write or paste text here, then send it in one go</string>
+    <string name="password_mode">Password mode</string>
+    <string name="send_text">Send text</string>
+    <string name="paste_clipboard">Paste</string>
 
     <!-- Speaker -->
     <string name="speaker_title">Speaker</string>
@@ -94,6 +114,25 @@
     <string name="air_mouse_speed">Air mouse speed</string>
     <string name="volume_section">PHONE VOLUME BUTTONS</string>
     <string name="volume_map">Map volume keys to peer device</string>
+    <string name="vol_phone">Phone volume</string>
+    <string name="vol_computer">Computer volume</string>
+    <string name="vol_page">Next / previous page</string>
+    <string name="vol_arrow">Arrow up / down</string>
+    <string name="section_scanner">CODE SCANNER</string>
+    <string name="scanner_enter">Press Enter after a scanned code</string>
+    <string name="section_typing">TYPING SPEED</string>
+    <string name="typing_fast">Fast</string>
+    <string name="typing_normal">Normal</string>
+    <string name="typing_careful">Careful</string>
+    <string name="typing_hint">If letters go missing when you send long text, pick Careful.</string>
+    <string name="section_connection">CONNECTION</string>
+    <string name="auto_reconnect">Reconnect to the last device automatically</string>
+    <string name="vibrate_key">Vibrate on key press</string>
+    <string name="keep_awake">Keep the computer awake</string>
+    <string name="section_language">LANGUAGE</string>
+    <string name="lang_system">Follow system</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
     <string name="layout_dialog">Keyboard layout</string>
 
     <!-- Notifications -->

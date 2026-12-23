@@ -13,6 +13,8 @@ import com.keymote.remote.model.Frames
 import com.keymote.remote.model.TransportKind
 import com.keymote.remote.transport.BluetoothSppTransport
 import com.keymote.remote.transport.DeviceStore
+import com.keymote.remote.transport.HidController
+import com.keymote.remote.transport.HidService
 import com.keymote.remote.transport.Transport
 import com.keymote.remote.transport.WifiTcpTransport
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _conn = MutableStateFlow<ConnState>(ConnState.Disconnected)
     val conn: StateFlow<ConnState> = _conn
 
+    /** HID 服务状态：本机作为键鼠对外是否已启动/就绪/已连接 */
+    private val _hidState = MutableStateFlow<ConnState>(ConnState.Disconnected)
+    val hidState: StateFlow<ConnState> = _hidState
+
     var settings by mutableStateOf(store.loadSettings())
         private set
 
@@ -38,12 +44,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private var transport: Transport? = null
+    private var hidController: HidController? = null
 
     fun connect(target: DeviceTarget) {
+        if (target.kind == TransportKind.HID) {
+            connectHid(target)
+            return
+        }
         disconnect()
         transport = when (target.kind) {
             TransportKind.WIFI -> WifiTcpTransport()
             TransportKind.BT -> BluetoothSppTransport(getApplication())
+            TransportKind.HID -> throw IllegalStateException("HID uses connectHid")
         }
         // hello 必须在通道就绪（Connected 回调）后再发；建连是异步的，过早调用时 writer 仍为 null
         var helloSent = false
@@ -61,6 +73,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         lastTarget = target
     }
 
+    /** 启动 HID 服务：本机对外呈现为标准蓝牙键鼠，可被对端 Host 发现。 */
+    fun startHid() {
+        val ctx = getApplication<Application>()
+        if (hidController == null) hidController = HidController(ctx)
+        HidService.start(ctx)
+        hidController?.start { state ->
+            viewModelScope.launch {
+                _hidState.value = state
+                // 对端 Host 主动回连时回填目标，保证后续 send 能路由到 HID 通道
+                if (state is ConnState.Connected) {
+                    hidController?.currentTarget()?.let { lastTarget = it }
+                }
+            }
+        }
+    }
+
+    /** 停止 HID 服务并注销键鼠。 */
+    fun stopHid() {
+        hidController?.stop()
+        hidController = null
+        HidService.stop(getApplication())
+        _hidState.value = ConnState.Disconnected
+    }
+
+    /** 连接到已配对的 HID Host（需先 startHid 完成注册）。 */
+    private fun connectHid(target: DeviceTarget) {
+        hidController?.connectDevice(target)
+        store.upsertPaired(target.copy(lastUsed = System.currentTimeMillis()))
+        paired = store.loadPaired()
+        lastTarget = target
+    }
+
     fun disconnect() {
         transport?.disconnect()
         transport = null
@@ -68,7 +112,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun send(frame: JSONObject) {
-        transport?.send(frame.toString())
+        val c = hidController
+        val useHid = c != null && (c.isHidConnected() || lastTarget?.kind == TransportKind.HID)
+        if (useHid) c?.send(frame.toString())
+        else transport?.send(frame.toString())
     }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) {

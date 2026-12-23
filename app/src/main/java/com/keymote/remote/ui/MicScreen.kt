@@ -48,7 +48,8 @@ fun MicScreen(vm: MainViewModel) {
     ) { granted -> if (granted) startMic(vm, context) }
 
     val host = target?.address?.substringBefore(":")
-    val btOnly = target?.kind == TransportKind.BT
+    // 蓝牙 SPP 与 HID 都走不了麦；只有局域网可送音频
+    val btOnly = target?.kind != TransportKind.WIFI
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         KCard(Modifier.fillMaxWidth()) {

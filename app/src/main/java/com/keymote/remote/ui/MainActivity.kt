@@ -1,6 +1,7 @@
 package com.keymote.remote.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -42,8 +43,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.keymote.remote.R
 import com.keymote.remote.model.ConnState
+import com.keymote.remote.transport.DeviceStore
+import com.keymote.remote.transport.LocaleHelper
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(base: Context) {
+        val lang = DeviceStore(base).loadSettings().language
+        super.attachBaseContext(LocaleHelper.wrap(base, lang))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +63,13 @@ class MainActivity : ComponentActivity() {
                 })
             }
         }
+    }
+
+    // 切语言后返回本页时，Resources 仍缓存旧语言；这里比对持久化选择，不一致则重建刷新
+    override fun onResume() {
+        super.onResume()
+        val stored = DeviceStore(this).loadSettings().language
+        if (!LocaleHelper.matches(this, stored)) recreate()
     }
 }
 
@@ -70,7 +85,16 @@ enum class Tab(val labelRes: Int, val glyph: String) {
 @Composable
 fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
     val conn by vm.conn.collectAsState()
+    val hidState by vm.hidState.collectAsState()
     var tab by remember { mutableStateOf(Tab.Connect) }
+
+    // 合并两条通道的连接状态：HID 已连上优先，其次局域网/SPP；就绪待连单独保留
+    val effective: ConnState = when {
+        hidState is ConnState.Connected -> hidState
+        conn is ConnState.Connected -> conn
+        hidState is ConnState.HidReady -> ConnState.HidReady
+        else -> ConnState.Disconnected
+    }
 
     // 启动时一次性申请蓝牙与麦克风运行时权限；被拒后进入对应功能页仍会再次按需申请
     val permissions = remember {
@@ -93,9 +117,9 @@ fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
             .background(Brush.verticalGradient(listOf(K.BgTop, K.BgBottom)))
             .padding(horizontal = 20.dp)
     ) {
-        TopBar(conn, onOpenSettings)
+        TopBar(effective, onOpenSettings)
 
-        if (conn is ConnState.Disconnected && tab != Tab.Connect) {
+        if (conn is ConnState.Disconnected && hidState is ConnState.Disconnected && tab != Tab.Connect) {
             ConnectBanner(onConnect = { tab = Tab.Connect })
         }
 
@@ -126,20 +150,15 @@ private fun TopBar(conn: ConnState, onOpenSettings: () -> Unit) {
         Text(
             text = stringResource(R.string.app_name),
             color = K.TextPrimary,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(end = 8.dp)
         )
-        Spacer(Modifier.weight(1f))
         StatusPill(conn)
         Spacer(Modifier.size(12.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .padding(4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            SettingsButton(onOpenSettings)
-        }
+        SettingsButton(onOpenSettings)
     }
 }
 
@@ -147,17 +166,17 @@ private fun TopBar(conn: ConnState, onOpenSettings: () -> Unit) {
 private fun SettingsButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
+            .size(44.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(4.dp),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "⚙",
-            fontSize = 26.sp,
+            fontSize = 24.sp,
             color = K.Orange,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(4.dp)
+            maxLines = 1
         )
     }
 }

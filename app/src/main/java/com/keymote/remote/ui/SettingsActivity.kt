@@ -1,5 +1,6 @@
 package com.keymote.remote.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,8 +37,14 @@ import com.keymote.remote.R
 import com.keymote.remote.model.AppSettings
 import com.keymote.remote.model.DeviceType
 import com.keymote.remote.transport.DeviceStore
+import com.keymote.remote.transport.LocaleHelper
 
 class SettingsActivity : ComponentActivity() {
+
+    override fun attachBaseContext(base: Context) {
+        val lang = DeviceStore(base).loadSettings().language
+        super.attachBaseContext(LocaleHelper.wrap(base, lang))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,8 +53,10 @@ class SettingsActivity : ComponentActivity() {
             MaterialTheme {
                 var settings by remember { mutableStateOf(store.loadSettings()) }
                 val save: (AppSettings) -> Unit = { s ->
+                    val langChanged = s.language != settings.language
                     settings = s
                     store.saveSettings(s)
+                    if (langChanged) recreate()
                 }
                 SettingsScreen(settings, save)
             }
@@ -114,11 +123,74 @@ private fun SettingsScreen(settings: AppSettings, save: (AppSettings) -> Unit) {
             onChange = { save(settings.copy(airMouseSpeed = it)) }
         )
 
+        // 手机音量键映射：本机音量 / 电脑音量 / 翻页 / 方向键
         SectionLabel(stringResource(R.string.volume_section))
+        SegmentedGrid(
+            options = listOf(
+                "phone" to stringResource(R.string.vol_phone),
+                "computer" to stringResource(R.string.vol_computer),
+                "page" to stringResource(R.string.vol_page),
+                "arrow" to stringResource(R.string.vol_arrow)
+            ),
+            selected = settings.volumeButtonsMode,
+            onSelect = { save(settings.copy(volumeButtonsMode = it)) }
+        )
+
+        // 打字速度
+        SectionLabel(stringResource(R.string.section_typing))
+        SegmentedRow(
+            options = listOf(
+                "fast" to stringResource(R.string.typing_fast),
+                "normal" to stringResource(R.string.typing_normal),
+                "careful" to stringResource(R.string.typing_careful)
+            ),
+            selected = settings.typingSpeed,
+            onSelect = { save(settings.copy(typingSpeed = it)) }
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(R.string.typing_hint),
+            color = K.TextSecondary,
+            fontSize = 13.sp,
+            lineHeight = 18.sp
+        )
+
+        // 扫码器
+        SectionLabel(stringResource(R.string.section_scanner))
         SwitchRow(
-            label = stringResource(R.string.volume_map),
-            checked = settings.volumeButtonsMapToDevice,
-            onChange = { save(settings.copy(volumeButtonsMapToDevice = it)) }
+            label = stringResource(R.string.scanner_enter),
+            checked = settings.scannerAutoEnter,
+            onChange = { save(settings.copy(scannerAutoEnter = it)) }
+        )
+
+        // 连接
+        SectionLabel(stringResource(R.string.section_connection))
+        SwitchRow(
+            label = stringResource(R.string.auto_reconnect),
+            checked = settings.autoReconnect,
+            onChange = { save(settings.copy(autoReconnect = it)) }
+        )
+        SwitchRow(
+            label = stringResource(R.string.vibrate_key),
+            checked = settings.vibrateOnKeyPress,
+            onChange = { save(settings.copy(vibrateOnKeyPress = it)) }
+        )
+        SwitchRow(
+            label = stringResource(R.string.keep_awake),
+            checked = settings.keepAwake,
+            onChange = { save(settings.copy(keepAwake = it)) }
+        )
+
+        // 语言
+        SectionLabel(stringResource(R.string.section_language))
+        SegmentedRow(
+            options = listOf(
+                "system" to stringResource(R.string.lang_system),
+                "zh" to stringResource(R.string.lang_zh),
+                "en" to stringResource(R.string.lang_en)
+            ),
+            selected = settings.language,
+            onSelect = { save(settings.copy(language = it)) }
         )
     }
 
@@ -138,6 +210,45 @@ private fun SettingsScreen(settings: AppSettings, save: (AppSettings) -> Unit) {
             },
             confirmButton = { TextButton(onClick = { showLayout = false }) { Text(stringResource(R.string.close)) } }
         )
+    }
+}
+
+@Composable
+private fun SegmentedRow(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (value, label) ->
+            PurplePill(
+                label,
+                selected = selected == value,
+                onClick = { onSelect(value) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SegmentedGrid(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    options.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { (value, label) ->
+                PurplePill(
+                    label,
+                    modifier = Modifier.weight(1f),
+                    selected = selected == value,
+                    onClick = { onSelect(value) }
+                )
+            }
+            repeat(2 - row.size) { Box(Modifier.weight(1f)) }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 

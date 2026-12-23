@@ -77,11 +77,11 @@ fun TouchpadScreen(vm: MainViewModel) {
                     }
             )
 
-            // 右侧滚动条：上下拖动滚动
+            // 右侧滚动条：上下拖动滚动（加宽热区便于拇指摸到）
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
-                    .width(32.dp)
+                    .width(56.dp)
                     .fillMaxHeight()
                     .pointerInput(s.scrollSpeed, s.invertScroll) {
                         detectDragGestures(
@@ -105,7 +105,7 @@ fun TouchpadScreen(vm: MainViewModel) {
                 Box(
                     Modifier
                         .align(Alignment.Center)
-                        .width(6.dp)
+                        .width(10.dp)
                         .fillMaxHeight(0.55f)
                         .clip(RoundedCornerShape(8.dp))
                         .background(K.TextSecondary)

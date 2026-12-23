@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,10 +52,13 @@ import java.util.Locale
 fun ConnectScreen(vm: MainViewModel) {
     val context = LocalContext.current
     val conn by vm.conn.collectAsState()
+    val hidState by vm.hidState.collectAsState()
+    val hidRunning = hidState != ConnState.Disconnected
 
     var showAdd by remember { mutableStateOf(false) }
     var showWifi by remember { mutableStateOf(false) }
     var showBt by remember { mutableStateOf(false) }
+    var showHid by remember { mutableStateOf(false) }
     var address by remember { mutableStateOf("") }
 
     // 蓝牙周边扫描结果与配对状态
@@ -62,18 +66,39 @@ fun ConnectScreen(vm: MainViewModel) {
     var scanning by remember { mutableStateOf(false) }
     var pairingAddr by remember { mutableStateOf<String?>(null) }
 
+    // 授权后要打开的蓝牙入口：bt（SPP）或 hid（HID 键鼠）
+    var pendingBt by remember { mutableStateOf("bt") }
+
     val btPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
+        arrayOf(
+            Manifest.permission.BLUETOOTH_CONNECT,
+            Manifest.permission.BLUETOOTH_SCAN,
+            Manifest.permission.BLUETOOTH_ADVERTISE
+        )
     else arrayOf(Manifest.permission.BLUETOOTH, Manifest.permission.BLUETOOTH_ADMIN)
 
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
-        if (result.values.all { it }) showBt = true
+        if (result.values.all { it }) {
+            if (pendingBt == "hid") showHid = true else showBt = true
+        }
+    }
+
+    // 请求系统把本机置为可被其他蓝牙设备发现（120 秒）；否则对端 inquiry 扫描不到本机
+    val discoverableLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { /* 用户确认后由系统进入可发现模式，结果不阻塞 HID 注册 */ }
+
+    fun requestDiscoverable() {
+        val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
+            putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120)
+        }
+        discoverableLauncher.launch(intent)
     }
 
     // 注册蓝牙发现/配对广播；对话框打开时启动周边扫描
-    DisposableEffect(showBt) {
+    DisposableEffect(showBt, showHid) {
         val ctx = context
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context, intent: android.content.Intent) {
@@ -114,7 +139,7 @@ fun ConnectScreen(vm: MainViewModel) {
             addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
         }
         ctx.registerReceiver(receiver, filter)
-        if (showBt) {
+        if (showBt || showHid) {
             discovered = emptyList()
             pairingAddr = null
             scanning = true
@@ -128,6 +153,13 @@ fun ConnectScreen(vm: MainViewModel) {
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        HidServiceCard(
+            hidState = hidState,
+            onStart = { requestDiscoverable(); vm.startHid() },
+            onStop = { vm.stopHid() }
+        )
+
+        Spacer(Modifier.height(12.dp))
         KCard(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.not_connected),
@@ -158,6 +190,7 @@ fun ConnectScreen(vm: MainViewModel) {
             PairedRow(
                 device = device,
                 current = isCurrent,
+                connectEnabled = device.kind != TransportKind.HID || hidRunning,
                 onConnect = { vm.connect(device) },
                 onForget = { vm.forgetDevice(device.address) }
             )
@@ -191,9 +224,17 @@ fun ConnectScreen(vm: MainViewModel) {
                     }
                     TextButton(onClick = {
                         showAdd = false
+                        pendingBt = "bt"
                         permLauncher.launch(btPermissions)
                     }) {
                         Text(stringResource(R.string.add_bt))
+                    }
+                    TextButton(onClick = {
+                        showAdd = false
+                        pendingBt = "hid"
+                        permLauncher.launch(btPermissions)
+                    }) {
+                        Text(stringResource(R.string.add_hid))
                     }
                 }
             },
@@ -290,17 +331,117 @@ fun ConnectScreen(vm: MainViewModel) {
             confirmButton = { TextButton(onClick = { showBt = false }) { Text(stringResource(R.string.close)) } }
         )
     }
+
+    if (showHid) {
+        val bonded = BtHelper.bondedDevices(context)
+        AlertDialog(
+            onDismissRequest = { showHid = false },
+            title = { Text(stringResource(R.string.hid_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(R.string.hid_desc),
+                        color = K.TextSecondary, fontSize = 13.sp, lineHeight = 18.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    if (bonded.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.bt_paired_group),
+                            color = K.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                        )
+                        bonded.forEach { d ->
+                            BtEntry(
+                                d.name, d.address, stringResource(R.string.connect),
+                                enabled = hidRunning
+                            ) {
+                                vm.connect(d.copy(kind = TransportKind.HID))
+                                showHid = false
+                            }
+                        }
+                    } else {
+                        Text(stringResource(R.string.bt_empty), color = K.TextSecondary, fontSize = 13.sp)
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.bt_nearby_group),
+                        color = K.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                    )
+                    if (scanning) {
+                        Text(stringResource(R.string.bt_scanning), color = K.TextSecondary, fontSize = 13.sp)
+                    }
+                    if (discovered.isEmpty() && !scanning) {
+                        Text(stringResource(R.string.bt_nearby_empty), color = K.TextSecondary, fontSize = 13.sp)
+                    }
+                    discovered.forEach { d ->
+                        val isPairing = pairingAddr == d.address
+                        BtEntry(
+                            d.name, d.address,
+                            if (isPairing) stringResource(R.string.bt_pairing) else stringResource(R.string.bt_tap_pair)
+                        ) {
+                            val dev = BtHelper.adapter(context)?.getRemoteDevice(d.address)
+                            if (dev != null) {
+                                pairingAddr = d.address
+                                BtHelper.createBond(dev)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showHid = false }) { Text(stringResource(R.string.close)) } }
+        )
+    }
 }
 
 @Composable
-private fun BtEntry(name: String, address: String, action: String, onClick: () -> Unit) {
+private fun HidServiceCard(
+    hidState: ConnState,
+    onStart: () -> Unit,
+    onStop: () -> Unit
+) {
+    val starting = hidState == ConnState.Connecting
+    val running = hidState == ConnState.HidReady || hidState is ConnState.Connected
+    KCard(Modifier.fillMaxWidth()) {
+        val title = when {
+            starting -> stringResource(R.string.hid_starting_title)
+            running -> stringResource(R.string.hid_ready_title)
+            else -> stringResource(R.string.hid_stopped_title)
+        }
+        Text(title, color = K.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            if (running) stringResource(R.string.hid_ready_desc)
+            else stringResource(R.string.hid_stopped_desc),
+            color = K.TextSecondary,
+            fontSize = 15.sp,
+            lineHeight = 21.sp
+        )
+        Spacer(Modifier.height(14.dp))
+        PrimaryOrangeButton(
+            if (running || starting) stringResource(R.string.hid_stop)
+            else stringResource(R.string.hid_start),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !starting,
+            onClick = { if (running || starting) onStop() else onStart() }
+        )
+    }
+}
+
+@Composable
+private fun BtEntry(
+    name: String,
+    address: String,
+    action: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(name, color = K.TextPrimary, fontSize = 15.sp)
             Text(address, color = K.TextSecondary, fontSize = 12.sp)
         }
-        TextButton(onClick = onClick) {
-            Text(action, color = K.Orange, fontWeight = FontWeight.SemiBold)
+        TextButton(enabled = enabled, onClick = onClick) {
+            Text(action, color = if (enabled) K.Orange else K.TextSecondary, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -309,17 +450,21 @@ private fun BtEntry(name: String, address: String, action: String, onClick: () -
 private fun PairedRow(
     device: DeviceTarget,
     current: Boolean,
+    connectEnabled: Boolean = true,
     onConnect: () -> Unit,
     onForget: () -> Unit
 ) {
     val kindText = stringResource(
-        if (device.kind == TransportKind.BT) R.string.device_kind_bt else R.string.device_kind_pc
+        when (device.kind) {
+            TransportKind.BT -> R.string.device_kind_bt
+            TransportKind.HID -> R.string.device_kind_hid
+            TransportKind.WIFI -> R.string.device_kind_pc
+        }
     )
     val timeText = if (device.lastUsed == 0L)
         stringResource(R.string.never_used) else formatTime(device.lastUsed)
-    // 蓝牙条目：标题=设备名，副标题=MAC；局域网条目：标题=类型标签+主机，副标题=ip:端口
-    val title = if (device.kind == TransportKind.BT)
-        device.name else "$kindText · ${device.name}"
+    // 蓝牙/HID 条目：标题=设备名，副标题=MAC；局域网条目：标题=类型标签+主机，副标题=ip:端口
+    val title = if (device.kind == TransportKind.WIFI) "$kindText · ${device.name}" else device.name
     KCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -333,6 +478,7 @@ private fun PairedRow(
             PurplePill(
                 if (current) stringResource(R.string.connected) else stringResource(R.string.connect),
                 selected = current,
+                enabled = connectEnabled,
                 onClick = onConnect
             )
             Spacer(Modifier.width(8.dp))

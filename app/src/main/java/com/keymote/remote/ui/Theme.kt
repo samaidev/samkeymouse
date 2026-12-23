@@ -103,6 +103,7 @@ fun PurplePill(
     text: String,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Box(
@@ -110,13 +111,13 @@ fun PurplePill(
             .clip(RoundedCornerShape(18.dp))
             .background(if (selected) PurpleGradient else Brush.linearGradient(listOf(K.CardAlt, K.CardAlt)))
             .border(if (selected) 0.dp else 1.dp, K.Border, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = if (selected) K.OnAccent else K.TextSecondary,
+            color = if (selected) K.OnAccent else K.TextPrimary,
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
             maxLines = 1,
@@ -128,6 +129,7 @@ fun PurplePill(
 @Composable
 fun StatusPill(state: ConnState) {
     val connected = state is ConnState.Connected
+    val ready = state is ConnState.HidReady
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(30.dp))
@@ -144,7 +146,11 @@ fun StatusPill(state: ConnState) {
                 .padding(6.dp)
         )
         Text(
-            text = if (connected) (state as ConnState.Connected).deviceName else stringResource(R.string.not_connected),
+            text = when {
+                connected -> (state as ConnState.Connected).deviceName
+                ready -> stringResource(R.string.hid_ready_title)
+                else -> stringResource(R.string.not_connected)
+            },
             color = K.TextPrimary,
             fontWeight = FontWeight.SemiBold,
             fontSize = 15.sp,

@@ -22,7 +22,14 @@ class DeviceStore(context: Context) {
             invertScroll = prefs.getBoolean(KEY_INVERT_SCROLL, false),
             airMouseSpeed = prefs.getFloat(KEY_AIR_SPEED, 1.0f),
             airMouseEnabled = prefs.getBoolean(KEY_AIR_ENABLED, false),
-            volumeButtonsMapToDevice = prefs.getBoolean(KEY_VOL_BTN, true)
+            volumeButtonsMapToDevice = prefs.getBoolean(KEY_VOL_BTN, true),
+            volumeButtonsMode = prefs.getString(KEY_VOL_MODE, "phone") ?: "phone",
+            scannerAutoEnter = prefs.getBoolean(KEY_SCANNER_ENTER, false),
+            typingSpeed = prefs.getString(KEY_TYPING_SPEED, "normal") ?: "normal",
+            autoReconnect = prefs.getBoolean(KEY_AUTO_RECONNECT, true),
+            vibrateOnKeyPress = prefs.getBoolean(KEY_VIBRATE, true),
+            keepAwake = prefs.getBoolean(KEY_KEEP_AWAKE, false),
+            language = prefs.getString(KEY_LANGUAGE, "system") ?: "system"
         )
     }
 
@@ -36,6 +43,13 @@ class DeviceStore(context: Context) {
             .putFloat(KEY_AIR_SPEED, s.airMouseSpeed)
             .putBoolean(KEY_AIR_ENABLED, s.airMouseEnabled)
             .putBoolean(KEY_VOL_BTN, s.volumeButtonsMapToDevice)
+            .putString(KEY_VOL_MODE, s.volumeButtonsMode)
+            .putBoolean(KEY_SCANNER_ENTER, s.scannerAutoEnter)
+            .putString(KEY_TYPING_SPEED, s.typingSpeed)
+            .putBoolean(KEY_AUTO_RECONNECT, s.autoReconnect)
+            .putBoolean(KEY_VIBRATE, s.vibrateOnKeyPress)
+            .putBoolean(KEY_KEEP_AWAKE, s.keepAwake)
+            .putString(KEY_LANGUAGE, s.language)
             .apply()
     }
 
@@ -48,7 +62,11 @@ class DeviceStore(context: Context) {
                 DeviceTarget(
                     name = o.getString("name"),
                     address = o.getString("address"),
-                    kind = if (o.getString("kind") == "BT") TransportKind.BT else TransportKind.WIFI,
+                    kind = when (o.getString("kind")) {
+                        "BT" -> TransportKind.BT
+                        "HID" -> TransportKind.HID
+                        else -> TransportKind.WIFI
+                    },
                     lastUsed = o.optLong("lastUsed", 0L)
                 )
             }.sortedByDescending { it.lastUsed }
@@ -73,7 +91,11 @@ class DeviceStore(context: Context) {
             arr.put(JSONObject().apply {
                 put("name", t.name)
                 put("address", t.address)
-                put("kind", if (t.kind == TransportKind.BT) "BT" else "WIFI")
+                put("kind", when (t.kind) {
+                    TransportKind.BT -> "BT"
+                    TransportKind.HID -> "HID"
+                    TransportKind.WIFI -> "WIFI"
+                })
                 put("lastUsed", t.lastUsed)
             })
         }
@@ -89,6 +111,13 @@ class DeviceStore(context: Context) {
         private const val KEY_AIR_SPEED = "air_speed"
         private const val KEY_AIR_ENABLED = "air_enabled"
         private const val KEY_VOL_BTN = "vol_btn"
+        private const val KEY_VOL_MODE = "vol_mode"
+        private const val KEY_SCANNER_ENTER = "scanner_enter"
+        private const val KEY_TYPING_SPEED = "typing_speed"
+        private const val KEY_AUTO_RECONNECT = "auto_reconnect"
+        private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_KEEP_AWAKE = "keep_awake"
+        private const val KEY_LANGUAGE = "language"
         private const val KEY_PAIRED = "paired"
     }
 }

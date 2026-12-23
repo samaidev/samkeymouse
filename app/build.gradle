@@ -6,11 +6,11 @@ plugins {
 android {
     namespace = "com.keymote.remote"
     compileSdk = 34
-    archivesBaseName = "samkeymouse"
+    archivesBaseName = "SamKeyMouse"
 
     defaultConfig {
         applicationId = "com.keymote.remote"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
