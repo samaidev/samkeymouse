@@ -24,16 +24,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.keymote.remote.R
 import com.keymote.remote.model.Frames
+import kotlin.math.abs
+import kotlin.math.hypot
 
 @Composable
 fun TouchpadScreen(vm: MainViewModel) {
     val s = vm.settings
+    val density = LocalDensity.current
+    // 双指按下后中心位移超过该阈值即判定为滚动手势，不再触发右键
+    val twoFingerThreshold = with(density) { 10.dp.toPx() }
+    // 双指点按时长上限：超过则视为长按/拖动，不触发右键
+    val twoFingerTapMaxMs = 300L
 
     Column(Modifier.fillMaxSize()) {
         KCard(Modifier.fillMaxWidth()) {
@@ -60,15 +68,19 @@ fun TouchpadScreen(vm: MainViewModel) {
         ) {
             DotGrid()
 
-            // 指针区域：单指拖动移动指针；单指点按左键，双指点按右键，双指滑动滚动
+            // 指针区域：单指拖动移动指针；单指点按左键，双指静止轻点右键，双指滑动滚动
             Box(
                 Modifier
                     .fillMaxSize()
-                    .pointerInput(s.scrollSpeed, s.invertScroll) {
+                    .pointerInput(s.scrollSpeed, s.invertScroll, twoFingerThreshold) {
                         awaitPointerEventScope {
                             val downIds = mutableSetOf<PointerId>()
                             var multi = false
                             var lastCenter: Offset? = null
+                            var downCenter: Offset? = null
+                            // 双指已转为滚动手势：抬起时不再触发右键
+                            var scrollGesture = false
+                            var downTime = 0L
                             val dir = if (s.invertScroll) -1f else 1f
                             while (true) {
                                 val ev = awaitPointerEvent()
@@ -78,27 +90,43 @@ fun TouchpadScreen(vm: MainViewModel) {
                                 if (downIds.size >= 2) {
                                     if (!multi) {
                                         multi = true
-                                        vm.send(Frames.click("right", "click"))
+                                        downCenter = null
+                                        scrollGesture = false
+                                        downTime = System.currentTimeMillis()
                                     }
                                     val pts = downIds.mapNotNull { id ->
                                         ev.changes.firstOrNull { it.id == id }?.position
                                     }
                                     if (pts.size >= 2) {
-                                        val cy = pts.map { it.y }.average().toFloat()
+                                        val center = Offset(
+                                            pts.map { it.x }.average().toFloat(),
+                                            pts.map { it.y }.average().toFloat()
+                                        )
+                                        val dc = downCenter
+                                        if (dc == null) downCenter = center
+                                        else if (hypot(center.x - dc.x, center.y - dc.y) > twoFingerThreshold)
+                                            scrollGesture = true
                                         val last = lastCenter
                                         if (last != null) {
-                                            val dy = (cy - last.y) * s.scrollSpeed * dir
-                                            if (kotlin.math.abs(dy) >= 0.5f)
+                                            val dy = (center.y - last.y) * s.scrollSpeed * dir
+                                            if (abs(dy) >= 0.5f)
                                                 vm.send(Frames.scroll(0f, dy))
                                         }
-                                        lastCenter = Offset(
-                                            pts.map { it.x }.average().toFloat(), cy
-                                        )
+                                        lastCenter = center
                                     }
                                 } else {
-                                    if (!multi) vm.send(Frames.click("left", "click"))
+                                    if (multi) {
+                                        // 仅当未转为滚动、且停留时间较短时判定为右键点按
+                                        if (!scrollGesture &&
+                                            System.currentTimeMillis() - downTime <= twoFingerTapMaxMs
+                                        ) vm.send(Frames.click("right", "click"))
+                                    } else {
+                                        vm.send(Frames.click("left", "click"))
+                                    }
                                     multi = false
                                     lastCenter = null
+                                    downCenter = null
+                                    scrollGesture = false
                                 }
                             }
                         }
