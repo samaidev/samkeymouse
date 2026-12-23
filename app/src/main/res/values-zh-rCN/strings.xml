@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">samkeymouse</string>
+
+    <!-- Common -->
+    <string name="cancel">取消</string>
+    <string name="close">关闭</string>
+    <string name="connect">连接</string>
+    <string name="forget">忽略</string>
+    <string name="connected">已连接</string>
+    <string name="not_connected">未连接</string>
+    <string name="banner_hint">尚未连接任何设备。</string>
+
+    <!-- Bottom tabs -->
+    <string name="tab_connect">连接</string>
+    <string name="tab_touchpad">触控板</string>
+    <string name="tab_keyboard">键盘</string>
+    <string name="tab_media">媒体</string>
+    <string name="tab_speaker">音箱</string>
+    <string name="tab_mic">麦克风</string>
+
+    <!-- Connect -->
+    <string name="connect_desc">无法连接到 %1$s。请在下方选择一台设备重试。</string>
+    <string name="connect_new">+ 连接新设备</string>
+    <string name="paired_section">已与本机配对</string>
+    <string name="other_paired">其他已配对设备（%1$d）</string>
+    <string name="other_paired_desc">已配对设备会显示在上方列表；删除后可重新添加。</string>
+    <string name="tv_missing">找不到电视盒子？</string>
+    <string name="tv_missing_desc">确保手机与盒子在同一局域网；或在系统蓝牙设置中先与盒子配对，再从蓝牙列表选择。</string>
+    <string name="add_title">添加设备</string>
+    <string name="add_wifi">局域网（同一 WiFi，IP:端口）</string>
+    <string name="add_bt">蓝牙（已配对设备）</string>
+    <string name="wifi_title">局域网设备</string>
+    <string name="wifi_hint">例如 192.168.1.20:5555</string>
+    <string name="wifi_desc">端口留空默认 5555，需与对端服务一致。</string>
+    <string name="bt_title">蓝牙设备</string>
+    <string name="bt_empty">没有已配对设备，请先在系统蓝牙设置中配对。</string>
+    <string name="device_kind_bt">蓝牙</string>
+    <string name="device_kind_pc">电脑</string>
+    <string name="device_status_works">可用</string>
+    <string name="never_used">从未使用</string>
+    <string name="device_default">设备</string>
+
+    <!-- Touchpad -->
+    <string name="air_mouse">空鼠</string>
+    <string name="air_mouse_desc">晃动手机移动指针。</string>
+    <string name="left">左键</string>
+    <string name="middle">中键</string>
+    <string name="right">右键</string>
+
+    <!-- Keyboard -->
+    <string name="live_typing">实时输入</string>
+    <string name="live_typing_desc">点此打开键盘，直接向已连接设备输入。</string>
+    <string name="layout_line">布局：%1$s。请与对端设备（设置中）切换的布局保持一致。</string>
+    <string name="modifiers_hint">修饰键 · 点按=下一按键，点按两次=锁定</string>
+    <string name="keys_section">按键</string>
+
+    <!-- Speaker -->
+    <string name="speaker_title">音箱</string>
+    <string name="speaker_running">正在接收音频流 · 端口 %1$d · 数据包 %2$d</string>
+    <string name="speaker_idle">未接收。对端把音频流发送到本机 IP:%1$d。</string>
+    <string name="volume">音量</string>
+    <string name="mute">静音</string>
+    <string name="speaker_note">说明：音箱接收走局域网 UDP（16kHz 单声道 PCM）。受安卓系统限制，第三方 App 无法作为蓝牙 A2DP Sink 直接接收对端蓝牙音频，该能力需系统固件或 Root 支持。</string>
+
+    <!-- Mic -->
+    <string name="mic_title">无线麦克风</string>
+    <string name="mic_no_target">先在连接页连接一台局域网设备，再开启麦克风。</string>
+    <string name="mic_bt_only">当前为蓝牙连接：蓝牙 HFP 麦克风受系统限制不可用，请改用局域网连接。</string>
+    <string name="mic_running">正在传输到 %1$s:%2$d · 数据包 %3$d</string>
+    <string name="mic_idle">未传输。开启后手机声音会发送到 %1$s。</string>
+    <string name="mic_level">输入电平</string>
+    <string name="mic_note">说明：麦克风流走局域网 UDP（16kHz 单声道 PCM）。安卓第三方 App 无法走蓝牙 HFP/SCO 语音协议把本机麦送给对端，该能力需系统权限或 Root 支持。</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="connected_device">已连接设备</string>
+    <string name="mac">Mac</string>
+    <string name="windows_linux">Windows / Linux</string>
+    <string name="layout_section">对端设备键盘布局</string>
+    <string name="change">更改</string>
+    <string name="touchpad_section">触控板</string>
+    <string name="pointer_speed">指针速度</string>
+    <string name="scroll_speed">滚动速度</string>
+    <string name="invert_scroll">反转滚动方向</string>
+    <string name="air_mouse_speed">空鼠速度</string>
+    <string name="volume_section">手机音量键</string>
+    <string name="volume_map">音量键映射到对端设备</string>
+    <string name="layout_dialog">键盘布局</string>
+
+    <!-- 通知 -->
+    <string name="notif_speaker_title">音箱接收中</string>
+    <string name="notif_speaker_text">局域网音频流正在播放</string>
+    <string name="notif_mic_title">麦克风传输中</string>
+    <string name="notif_mic_text">声音正在发送到已连接设备</string>
+</resources>

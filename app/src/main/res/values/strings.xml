@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">samkeymouse</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="connect">Connect</string>
+    <string name="forget">Forget</string>
+    <string name="connected">Connected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="banner_hint">No device connected yet.</string>
+
+    <!-- Bottom tabs -->
+    <string name="tab_connect">Connect</string>
+    <string name="tab_touchpad">Touchpad</string>
+    <string name="tab_keyboard">Keyboard</string>
+    <string name="tab_media">Media</string>
+    <string name="tab_speaker">Speaker</string>
+    <string name="tab_mic">Mic</string>
+
+    <!-- Connect -->
+    <string name="connect_desc">Could not reach %1$s. Pick a device below to try again.</string>
+    <string name="connect_new">+ Connect a new device</string>
+    <string name="paired_section">PAIRED WITH THIS PHONE</string>
+    <string name="other_paired">Other paired devices (%1$d)</string>
+    <string name="other_paired_desc">Paired devices appear in the list above. You can remove and re-add them.</string>
+    <string name="tv_missing">TV box not listed?</string>
+    <string name="tv_missing_desc">Make sure the phone and box are on the same Wi-Fi; or pair them in system Bluetooth settings first, then pick from the Bluetooth list.</string>
+    <string name="add_title">Add a device</string>
+    <string name="add_wifi">Wi-Fi (same network, IP:port)</string>
+    <string name="add_bt">Bluetooth (paired devices)</string>
+    <string name="wifi_title">Wi-Fi device</string>
+    <string name="wifi_hint">e.g. 192.168.1.20:5555</string>
+    <string name="wifi_desc">Leave the port empty to use 5555; it must match the peer service.</string>
+    <string name="bt_title">Bluetooth device</string>
+    <string name="bt_empty">No paired devices. Pair one in system Bluetooth settings first.</string>
+    <string name="device_kind_bt">Bluetooth</string>
+    <string name="device_kind_pc">Computer</string>
+    <string name="device_status_works">available</string>
+    <string name="never_used">never used</string>
+    <string name="device_default">device</string>
+
+    <!-- Touchpad -->
+    <string name="air_mouse">Air mouse</string>
+    <string name="air_mouse_desc">Move the pointer by pointing the phone.</string>
+    <string name="left">LEFT</string>
+    <string name="middle">MIDDLE</string>
+    <string name="right">RIGHT</string>
+
+    <!-- Keyboard -->
+    <string name="live_typing">Live typing</string>
+    <string name="live_typing_desc">Tap here to open the keyboard and type straight into the connected device.</string>
+    <string name="layout_line">Layout: %1$s. Keep it the same as the layout switched on at the connected device (Settings).</string>
+    <string name="modifiers_hint">MODIFIERS · TAP = NEXT KEY, TAP TWICE = LOCK</string>
+    <string name="keys_section">KEYS</string>
+
+    <!-- Speaker -->
+    <string name="speaker_title">Speaker</string>
+    <string name="speaker_running">Receiving audio · port %1$d · packets %2$d</string>
+    <string name="speaker_idle">Not receiving. Send the peer audio stream to this device IP:%1$d.</string>
+    <string name="volume">Volume</string>
+    <string name="mute">Mute</string>
+    <string name="speaker_note">Note: speaker receives audio over local UDP (16kHz mono PCM). Android blocks third-party apps from acting as a Bluetooth A2DP sink; that capability needs system firmware or Root.</string>
+
+    <!-- Mic -->
+    <string name="mic_title">Wireless Mic</string>
+    <string name="mic_no_target">Connect a Wi-Fi device on the Connect page first, then start the mic.</string>
+    <string name="mic_bt_only">Bluetooth connected: HFP mic is unavailable by system restriction; use a Wi-Fi connection instead.</string>
+    <string name="mic_running">Sending to %1$s:%2$d · packets %3$d</string>
+    <string name="mic_idle">Not sending. Once started, phone audio goes to %1$s.</string>
+    <string name="mic_level">Input level</string>
+    <string name="mic_note">Note: mic stream over local UDP (16kHz mono PCM). Third-party apps cannot send mic audio over Bluetooth HFP/SCO; that needs system permission or Root.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="connected_device">CONNECTED DEVICE</string>
+    <string name="mac">Mac</string>
+    <string name="windows_linux">Windows / Linux</string>
+    <string name="layout_section">KEYBOARD LAYOUT OF THE CONNECTED DEVICE</string>
+    <string name="change">Change</string>
+    <string name="touchpad_section">TOUCHPAD</string>
+    <string name="pointer_speed">Pointer speed</string>
+    <string name="scroll_speed">Scroll speed</string>
+    <string name="invert_scroll">Invert scroll direction</string>
+    <string name="air_mouse_speed">Air mouse speed</string>
+    <string name="volume_section">PHONE VOLUME BUTTONS</string>
+    <string name="volume_map">Map volume keys to peer device</string>
+    <string name="layout_dialog">Keyboard layout</string>
+
+    <!-- Notifications -->
+    <string name="notif_speaker_title">Speaker receiving</string>
+    <string name="notif_speaker_text">Local audio stream playing</string>
+    <string name="notif_mic_title">Mic transmitting</string>
+    <string name="notif_mic_text">Sending audio to connected device</string>
+</resources>

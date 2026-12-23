@@ -1,0 +1,149 @@
+package com.keymote.remote.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.keymote.remote.R
+import com.keymote.remote.model.Frames
+
+@Composable
+fun TouchpadScreen(vm: MainViewModel) {
+    val s = vm.settings
+
+    Column(Modifier.fillMaxSize()) {
+        KCard(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.air_mouse), color = K.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.air_mouse_desc), color = K.TextSecondary, fontSize = 13.sp)
+                }
+                KSwitch(checked = s.airMouseEnabled) { v ->
+                    vm.updateSettings { it.copy(airMouseEnabled = v) }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(K.Card)
+                .border(1.dp, K.Border, RoundedCornerShape(24.dp))
+        ) {
+            DotGrid()
+
+            // 指针区域：单指拖动移动指针，点按左键
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectTapGestures(onTap = { vm.send(Frames.click("left", "click")) })
+                    }
+                    .pointerInput(s.pointerSpeed) {
+                        detectDragGestures(
+                            onDrag = { change, drag ->
+                                change.consume()
+                                vm.send(Frames.pointer(drag.x * s.pointerSpeed, drag.y * s.pointerSpeed))
+                            }
+                        )
+                    }
+            )
+
+            // 右侧滚动条：上下拖动滚动
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(28.dp)
+                    .fillMaxHeight()
+                    .pointerInput(s.scrollSpeed, s.invertScroll) {
+                        detectDragGestures(
+                            onDrag = { change, drag ->
+                                change.consume()
+                                val dir = if (s.invertScroll) -1f else 1f
+                                vm.send(Frames.scroll(0f, drag.y * s.scrollSpeed * dir))
+                            }
+                        )
+                    }
+            ) {
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .width(4.dp)
+                        .fillMaxHeight(0.6f)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(K.Border)
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+        ) {
+            PadButton(stringResource(R.string.left), Modifier.weight(1f)) { vm.send(Frames.click("left", "click")) }
+            PadButton(stringResource(R.string.middle), Modifier.weight(1f)) { vm.send(Frames.click("middle", "click")) }
+            PadButton(stringResource(R.string.right), Modifier.weight(1f)) { vm.send(Frames.click("right", "click")) }
+        }
+    }
+}
+
+@Composable
+private fun PadButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(K.CardAlt)
+            .border(1.dp, K.Border, RoundedCornerShape(18.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = K.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun DotGrid() {
+    Canvas(Modifier.fillMaxSize()) {
+        val gap = 42.dp.toPx()
+        var y = gap / 2
+        while (y < size.height) {
+            var x = gap / 2
+            while (x < size.width) {
+                drawCircle(color = K.Border, radius = 2.5.dp.toPx(), center = Offset(x, y))
+                x += gap
+            }
+            y += gap
+        }
+    }
+}

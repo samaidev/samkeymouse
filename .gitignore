@@ -1,0 +1,24 @@
+# Build outputs
+build/
+app/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+dist/
+
+# Gradle
+.gradle/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Local config
+local.properties
+.DS_Store
+
+# Logs
+*.log
