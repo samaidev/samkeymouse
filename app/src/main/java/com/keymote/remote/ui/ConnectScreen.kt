@@ -1,6 +1,11 @@
 package com.keymote.remote.ui
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +42,7 @@ import com.keymote.remote.model.ConnState
 import com.keymote.remote.model.DeviceTarget
 import com.keymote.remote.model.TransportKind
 import com.keymote.remote.transport.BtHelper
+import com.keymote.remote.transport.toTarget
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -50,6 +57,11 @@ fun ConnectScreen(vm: MainViewModel) {
     var showBt by remember { mutableStateOf(false) }
     var address by remember { mutableStateOf("") }
 
+    // 蓝牙周边扫描结果与配对状态
+    var discovered by remember { mutableStateOf<List<DeviceTarget>>(emptyList()) }
+    var scanning by remember { mutableStateOf(false) }
+    var pairingAddr by remember { mutableStateOf<String?>(null) }
+
     val btPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
     else arrayOf(Manifest.permission.BLUETOOTH, Manifest.permission.BLUETOOTH_ADMIN)
@@ -58,6 +70,61 @@ fun ConnectScreen(vm: MainViewModel) {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         if (result.values.all { it }) showBt = true
+    }
+
+    // 注册蓝牙发现/配对广播；对话框打开时启动周边扫描
+    DisposableEffect(showBt) {
+        val ctx = context
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: android.content.Intent) {
+                when (intent.action) {
+                    BluetoothDevice.ACTION_FOUND -> {
+                        val dev = intent.getParcelableExtra(
+                            BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java
+                        ) ?: return
+                        val isBonded = BtHelper.adapter(ctx)?.bondedDevices
+                            ?.any { it.address == dev.address } == true
+                        if (!isBonded) {
+                            val t = dev.toTarget(ctx)
+                            discovered = discovered.filterNot { it.address == t.address } + t
+                        }
+                    }
+                    BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> scanning = false
+                    BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
+                        val dev = intent.getParcelableExtra(
+                            BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java
+                        ) ?: return
+                        val state = intent.getIntExtra(
+                            BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.BOND_NONE
+                        )
+                        when (state) {
+                            BluetoothDevice.BOND_BONDED -> {
+                                pairingAddr = null
+                                discovered = discovered.filterNot { it.address == dev.address }
+                            }
+                            BluetoothDevice.BOND_NONE -> pairingAddr = null
+                        }
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_FOUND)
+            addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+            addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+        }
+        ctx.registerReceiver(receiver, filter)
+        if (showBt) {
+            discovered = emptyList()
+            pairingAddr = null
+            scanning = true
+            BtHelper.startDiscovery(ctx)
+        }
+        onDispose {
+            BtHelper.cancelDiscovery(ctx)
+            ctx.unregisterReceiver(receiver)
+            scanning = false
+        }
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -179,15 +246,42 @@ fun ConnectScreen(vm: MainViewModel) {
             onDismissRequest = { showBt = false },
             title = { Text(stringResource(R.string.bt_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (bonded.isEmpty()) {
-                        Text(stringResource(R.string.bt_empty), color = K.TextSecondary)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (bonded.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.bt_paired_group),
+                            color = K.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                        )
+                        bonded.forEach { d ->
+                            BtEntry(d.name, d.address, stringResource(R.string.connect)) {
+                                vm.connect(d); showBt = false
+                            }
+                        }
+                    } else {
+                        Text(stringResource(R.string.bt_empty), color = K.TextSecondary, fontSize = 13.sp)
                     }
-                    bonded.forEach { d ->
-                        TextButton(onClick = { vm.connect(d); showBt = false }) {
-                            Column {
-                                Text(d.name, color = K.TextPrimary)
-                                Text(d.address, color = K.TextSecondary, fontSize = 12.sp)
+
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.bt_nearby_group),
+                        color = K.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                    )
+                    if (scanning) {
+                        Text(stringResource(R.string.bt_scanning), color = K.TextSecondary, fontSize = 13.sp)
+                    }
+                    if (discovered.isEmpty() && !scanning) {
+                        Text(stringResource(R.string.bt_nearby_empty), color = K.TextSecondary, fontSize = 13.sp)
+                    }
+                    discovered.forEach { d ->
+                        val isPairing = pairingAddr == d.address
+                        BtEntry(
+                            d.name, d.address,
+                            if (isPairing) stringResource(R.string.bt_pairing) else stringResource(R.string.bt_tap_pair)
+                        ) {
+                            val dev = BtHelper.adapter(context)?.getRemoteDevice(d.address)
+                            if (dev != null) {
+                                pairingAddr = d.address
+                                BtHelper.createBond(dev)
                             }
                         }
                     }
@@ -195,6 +289,19 @@ fun ConnectScreen(vm: MainViewModel) {
             },
             confirmButton = { TextButton(onClick = { showBt = false }) { Text(stringResource(R.string.close)) } }
         )
+    }
+}
+
+@Composable
+private fun BtEntry(name: String, address: String, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(name, color = K.TextPrimary, fontSize = 15.sp)
+            Text(address, color = K.TextSecondary, fontSize = 12.sp)
+        }
+        TextButton(onClick = onClick) {
+            Text(action, color = K.Orange, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 

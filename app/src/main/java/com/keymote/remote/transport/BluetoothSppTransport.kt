@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
+import android.util.Log
 import com.keymote.remote.model.ConnState
 import com.keymote.remote.model.DeviceTarget
 import java.io.OutputStream
@@ -15,7 +16,8 @@ class BluetoothSppTransport(private val context: Context) : Transport {
 
     private var socket: BluetoothSocket? = null
     private var out: OutputStream? = null
-    private val io = Executors.newSingleThreadExecutor()
+    private val readExec = Executors.newSingleThreadExecutor()
+    private val writeExec = Executors.newSingleThreadExecutor()
 
     companion object {
         /** 标准 SPP UUID */
@@ -28,7 +30,7 @@ class BluetoothSppTransport(private val context: Context) : Transport {
     }
 
     override fun connect(target: DeviceTarget, onState: (ConnState) -> Unit) {
-        io.execute {
+        readExec.execute {
             try {
                 onState(ConnState.Connecting)
                 val adapter = adapter() ?: throw IllegalStateException("Bluetooth unavailable")
@@ -49,6 +51,7 @@ class BluetoothSppTransport(private val context: Context) : Transport {
                 closeQuietly()
                 onState(ConnState.Disconnected)
             } catch (e: Exception) {
+                Log.e("BtSpp", "connect/loop failed", e)
                 closeQuietly()
                 onState(ConnState.Disconnected)
             }
@@ -56,7 +59,7 @@ class BluetoothSppTransport(private val context: Context) : Transport {
     }
 
     override fun send(json: String) {
-        io.execute {
+        writeExec.execute {
             try {
                 out?.let {
                     it.write(json.toByteArray(Charsets.UTF_8))
@@ -69,7 +72,7 @@ class BluetoothSppTransport(private val context: Context) : Transport {
     }
 
     override fun disconnect() {
-        io.execute { closeQuietly() }
+        readExec.execute { closeQuietly() }
     }
 
     private fun closeQuietly() {

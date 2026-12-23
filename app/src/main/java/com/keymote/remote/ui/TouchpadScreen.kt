@@ -81,7 +81,7 @@ fun TouchpadScreen(vm: MainViewModel) {
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
-                    .width(28.dp)
+                    .width(32.dp)
                     .fillMaxHeight()
                     .pointerInput(s.scrollSpeed, s.invertScroll) {
                         detectDragGestures(
@@ -93,13 +93,22 @@ fun TouchpadScreen(vm: MainViewModel) {
                         )
                     }
             ) {
+                // 轨道浅线
                 Box(
                     Modifier
                         .align(Alignment.Center)
-                        .width(4.dp)
-                        .fillMaxHeight(0.6f)
-                        .clip(RoundedCornerShape(4.dp))
+                        .width(1.dp)
+                        .fillMaxHeight(0.86f)
                         .background(K.Border)
+                )
+                // 可拖动滑块
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .width(6.dp)
+                        .fillMaxHeight(0.55f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(K.TextSecondary)
                 )
             }
         }

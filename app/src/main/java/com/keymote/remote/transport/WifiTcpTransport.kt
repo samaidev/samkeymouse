@@ -1,5 +1,6 @@
 package com.keymote.remote.transport
 
+import android.util.Log
 import com.keymote.remote.model.ConnState
 import com.keymote.remote.model.DeviceTarget
 import java.io.BufferedReader
@@ -15,10 +16,12 @@ class WifiTcpTransport : Transport {
 
     private var socket: Socket? = null
     private var writer: BufferedWriter? = null
-    private val io = Executors.newSingleThreadExecutor()
+    // 读循环与写队列分属两个线程，避免阻塞读循环把待发帧堵在同一单线程里
+    private val readExec = Executors.newSingleThreadExecutor()
+    private val writeExec = Executors.newSingleThreadExecutor()
 
     override fun connect(target: DeviceTarget, onState: (ConnState) -> Unit) {
-        io.execute {
+        readExec.execute {
             try {
                 onState(ConnState.Connecting)
                 val parts = target.address.split(":")
@@ -40,6 +43,7 @@ class WifiTcpTransport : Transport {
                 closeQuietly()
                 onState(ConnState.Disconnected)
             } catch (e: Exception) {
+                Log.e("WifiTcp", "connect/loop failed", e)
                 closeQuietly()
                 onState(ConnState.Disconnected)
             }
@@ -47,7 +51,7 @@ class WifiTcpTransport : Transport {
     }
 
     override fun send(json: String) {
-        io.execute {
+        writeExec.execute {
             try {
                 writer?.let {
                     it.write(json)
@@ -61,7 +65,7 @@ class WifiTcpTransport : Transport {
     }
 
     override fun disconnect() {
-        io.execute { closeQuietly() }
+        readExec.execute { closeQuietly() }
     }
 
     private fun closeQuietly() {

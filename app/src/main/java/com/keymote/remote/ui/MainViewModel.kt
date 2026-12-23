@@ -45,13 +45,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             TransportKind.WIFI -> WifiTcpTransport()
             TransportKind.BT -> BluetoothSppTransport(getApplication())
         }
+        // hello 必须在通道就绪（Connected 回调）后再发；建连是异步的，过早调用时 writer 仍为 null
+        var helloSent = false
         transport?.connect(target) { state ->
-            viewModelScope.launch { _conn.value = state }
+            viewModelScope.launch {
+                _conn.value = state
+                if (state is ConnState.Connected && !helloSent) {
+                    helloSent = true
+                    send(Frames.hello())
+                }
+            }
         }
         store.upsertPaired(target.copy(lastUsed = System.currentTimeMillis()))
         paired = store.loadPaired()
         lastTarget = target
-        send(Frames.hello())
     }
 
     fun disconnect() {
