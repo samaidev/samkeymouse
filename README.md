@@ -4,17 +4,23 @@
 
 Turn an Android phone into a wireless remote for a computer / TV box: **Bluetooth HID keyboard & mouse**, plus a LAN speaker and a wireless microphone. The phone appears as a standard Bluetooth HID device — the peer needs no companion server app. All features are unlocked, with no Pro paywall or ads.
 
+## Screenshots
+
+| Connect | Touchpad | Settings |
+|:---:|:---:|:---:|
+| ![Connect](docs/screenshots/home_en.jpg) | ![Touchpad](docs/screenshots/touchpad_en.jpg) | ![Settings](docs/screenshots/settings_en.jpg) |
+
 ## Features
 
 | Page | Function |
 |---|---|
-| Connect | Add a device over LAN / Bluetooth, paired list, reconnect, forget device |
-| Touchpad | One-finger drag to move the pointer, left / middle / right click, scroll bar, air mouse, pointer / scroll / air-mouse speed and scroll inversion |
-| Keyboard | Live typing, F1–F12, 13 shortcuts (Windows/Linux & Mac layouts), one-shot text send, password mode, modifiers Ctrl / Opt / Shift / Cmd, common navigation keys |
+| Connect | Add a device over LAN / Bluetooth, paired list, reconnect, forget device; the paired-row button shows the connected state as the only status entry |
+| Touchpad | One-finger drag moves the pointer; one-finger tap = left click; two-finger tap = right click; two-finger swipe = scroll; side scroll bar; air mouse; pointer / scroll / air-mouse speed and scroll inversion |
+| Keyboard | Live typing, F1–F12, 13 shortcuts (Windows/Linux & Mac layouts), one-shot batch text send, password mode, paste from clipboard, modifiers Ctrl / Opt / Shift / Cmd, common navigation keys |
 | Media | Previous, play / pause, next, volume up / down, mute |
 | Speaker | LAN speaker: receive peer audio over UDP and play locally, volume / mute |
 | Mic | Wireless microphone: capture local mic, stream over UDP to the peer, input level meter |
-| Settings | Device type (Mac / Windows·Linux), keyboard layout, touchpad speed, volume-key mapping, typing speed, scanner auto-Enter, auto-reconnect, key vibration, keep-awake, language (system / 中文 / English) |
+| Settings | Device type (Mac / Windows·Linux), keyboard layout, touchpad speeds, volume-key mapping (phone / PC / page / arrow), typing speed, scanner auto-Enter, auto-reconnect, key vibration, keep-awake, language (system / 中文 / English) |
 
 ## Channels
 

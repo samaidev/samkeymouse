@@ -127,4 +127,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         store.removePaired(address)
         paired = store.loadPaired()
     }
+
+    /** 指定地址的设备是否为当前已连接设备（局域网/SPP 或 HID 任一条通道连上）。 */
+    fun isCurrent(address: String): Boolean {
+        val t = lastTarget ?: return false
+        if (t.address != address) return false
+        return _conn.value is ConnState.Connected || _hidState.value is ConnState.Connected
+    }
 }

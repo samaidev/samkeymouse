@@ -88,14 +88,6 @@ fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
     val hidState by vm.hidState.collectAsState()
     var tab by remember { mutableStateOf(Tab.Connect) }
 
-    // 合并两条通道的连接状态：HID 已连上优先，其次局域网/SPP；就绪待连单独保留
-    val effective: ConnState = when {
-        hidState is ConnState.Connected -> hidState
-        conn is ConnState.Connected -> conn
-        hidState is ConnState.HidReady -> ConnState.HidReady
-        else -> ConnState.Disconnected
-    }
-
     // 启动时一次性申请蓝牙与麦克风运行时权限；被拒后进入对应功能页仍会再次按需申请
     val permissions = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
@@ -117,7 +109,7 @@ fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
             .background(Brush.verticalGradient(listOf(K.BgTop, K.BgBottom)))
             .padding(horizontal = 20.dp)
     ) {
-        TopBar(effective, onOpenSettings)
+        TopBar(onOpenSettings)
 
         if (conn is ConnState.Disconnected && hidState is ConnState.Disconnected && tab != Tab.Connect) {
             ConnectBanner(onConnect = { tab = Tab.Connect })
@@ -140,7 +132,7 @@ fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
 }
 
 @Composable
-private fun TopBar(conn: ConnState, onOpenSettings: () -> Unit) {
+private fun TopBar(onOpenSettings: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -156,8 +148,6 @@ private fun TopBar(conn: ConnState, onOpenSettings: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(end = 8.dp)
         )
-        StatusPill(conn)
-        Spacer(Modifier.size(12.dp))
         SettingsButton(onOpenSettings)
     }
 }

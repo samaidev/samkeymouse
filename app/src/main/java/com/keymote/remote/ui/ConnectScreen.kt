@@ -51,7 +51,6 @@ import java.util.Locale
 @Composable
 fun ConnectScreen(vm: MainViewModel) {
     val context = LocalContext.current
-    val conn by vm.conn.collectAsState()
     val hidState by vm.hidState.collectAsState()
     val hidRunning = hidState != ConnState.Disconnected
 
@@ -160,23 +159,6 @@ fun ConnectScreen(vm: MainViewModel) {
         )
 
         Spacer(Modifier.height(12.dp))
-        KCard(Modifier.fillMaxWidth()) {
-            Text(
-                stringResource(R.string.not_connected),
-                color = K.TextPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.connect_hint),
-                color = K.TextSecondary,
-                fontSize = 15.sp,
-                lineHeight = 21.sp
-            )
-        }
-
-        Spacer(Modifier.height(12.dp))
         PrimaryOrangeButton(
             stringResource(R.string.connect_new),
             modifier = Modifier.fillMaxWidth(),
@@ -185,8 +167,7 @@ fun ConnectScreen(vm: MainViewModel) {
 
         SectionLabel(stringResource(R.string.paired_section))
         vm.paired.forEach { device ->
-            val isCurrent = conn is ConnState.Connected &&
-                    (conn as ConnState.Connected).deviceName == device.name
+            val isCurrent = vm.isCurrent(device.address)
             PairedRow(
                 device = device,
                 current = isCurrent,
@@ -478,7 +459,7 @@ private fun PairedRow(
             PurplePill(
                 if (current) stringResource(R.string.connected) else stringResource(R.string.connect),
                 selected = current,
-                enabled = connectEnabled,
+                enabled = !current && connectEnabled,
                 onClick = onConnect
             )
             Spacer(Modifier.width(8.dp))

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,12 +60,48 @@ fun TouchpadScreen(vm: MainViewModel) {
         ) {
             DotGrid()
 
-            // 指针区域：单指拖动移动指针，点按左键
+            // 指针区域：单指拖动移动指针；单指点按左键，双指点按右键，双指滑动滚动
             Box(
                 Modifier
                     .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTapGestures(onTap = { vm.send(Frames.click("left", "click")) })
+                    .pointerInput(s.scrollSpeed, s.invertScroll) {
+                        awaitPointerEventScope {
+                            val downIds = mutableSetOf<PointerId>()
+                            var multi = false
+                            var lastCenter: Offset? = null
+                            val dir = if (s.invertScroll) -1f else 1f
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                ev.changes.forEach { c ->
+                                    if (c.pressed) downIds.add(c.id) else downIds.remove(c.id)
+                                }
+                                if (downIds.size >= 2) {
+                                    if (!multi) {
+                                        multi = true
+                                        vm.send(Frames.click("right", "click"))
+                                    }
+                                    val pts = downIds.mapNotNull { id ->
+                                        ev.changes.firstOrNull { it.id == id }?.position
+                                    }
+                                    if (pts.size >= 2) {
+                                        val cy = pts.map { it.y }.average().toFloat()
+                                        val last = lastCenter
+                                        if (last != null) {
+                                            val dy = (cy - last.y) * s.scrollSpeed * dir
+                                            if (kotlin.math.abs(dy) >= 0.5f)
+                                                vm.send(Frames.scroll(0f, dy))
+                                        }
+                                        lastCenter = Offset(
+                                            pts.map { it.x }.average().toFloat(), cy
+                                        )
+                                    }
+                                } else {
+                                    if (!multi) vm.send(Frames.click("left", "click"))
+                                    multi = false
+                                    lastCenter = null
+                                }
+                            }
+                        }
                     }
                     .pointerInput(s.pointerSpeed) {
                         detectDragGestures(
