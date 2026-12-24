@@ -46,7 +46,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var transport: Transport? = null
     private var hidController: HidController? = null
 
+    /** 用户手动断开后，抑制本次回落待连态时的自动重连；主动连接或重启服务后恢复。 */
+    private var suppressAutoReconnect = false
+
     fun connect(target: DeviceTarget) {
+        suppressAutoReconnect = false
         if (target.kind == TransportKind.HID) {
             connectHid(target)
             return
@@ -85,8 +89,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (state is ConnState.Connected) {
                     hidController?.currentTarget()?.let { lastTarget = it }
                 }
-                // 服务就绪后，按自动重连开关回连最近一次 HID 配对设备，开箱即用
-                if (state == ConnState.HidReady && settings.autoReconnect) {
+                // 服务就绪后，按自动重连开关回连最近一次 HID 配对设备，开箱即用；
+                // 用户手动断开后的回落待连态不自动重连。
+                if (state == ConnState.HidReady && settings.autoReconnect && !suppressAutoReconnect) {
                     paired.firstOrNull { it.kind == TransportKind.HID }?.let { connectHid(it) }
                 }
             }
@@ -103,11 +108,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         hidController?.stop()
         hidController = null
         HidService.stop(getApplication())
+        suppressAutoReconnect = false
         _hidState.value = ConnState.Disconnected
     }
 
     /** 连接到已配对的 HID Host（需先 startHid 完成注册）。 */
     private fun connectHid(target: DeviceTarget) {
+        suppressAutoReconnect = false
         hidController?.connectDevice(target)
         store.upsertPaired(target.copy(lastUsed = System.currentTimeMillis()))
         paired = store.loadPaired()
@@ -123,6 +130,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** 断开当前已连接设备（HID 或局域网/SPP），但不停止 HID 键鼠服务。 */
     fun disconnectCurrent() {
         if (lastTarget?.kind == TransportKind.HID) {
+            suppressAutoReconnect = true
             hidController?.disconnectDevice()
             lastTarget = null
         } else {
