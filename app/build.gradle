@@ -19,9 +19,10 @@ android {
 
     signingConfigs {
         release {
-            // 固定发布签名：keystore 由 CI 从 secret 还原到 RELEASE_KEYSTORE_FILE 并注入密码。
+            // 固定发布签名：keystore 由 CI 从 secret 还原并注入密码。
             // 所有版本必须用同一密钥签名，才能覆盖安装更新；本地未注入环境变量时留空，回退 debug。
-            val ksFile = System.getenv("RELEASE_KEYSTORE_FILE")?.let { file(it) }
+            def ksPath = System.getenv("RELEASE_KEYSTORE_FILE")
+            def ksFile = ksPath ? file(ksPath) : null
             if (ksFile != null && ksFile.exists() && ksFile.length() > 0) {
                 storeFile = ksFile
                 storePassword = System.getenv("RELEASE_STORE_PASSWORD")
@@ -36,7 +37,7 @@ android {
             minifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // 有固定 release 签名则用之，否则回退 AGP debug 签名兜底（仅本地/无 secret 场景）
-            signingConfig = if (signingConfigs.release.storeFile != null) signingConfigs.release else signingConfigs.debug
+            signingConfig = signingConfigs.release.storeFile != null ? signingConfigs.release : signingConfigs.debug
         }
     }
 
