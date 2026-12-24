@@ -25,6 +25,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.jks
+            echo "Keystore restored: $(wc -c < app/release.jks) bytes"
+          else
+            echo "::warning::RELEASE_KEYSTORE_BASE64 secret missing, will fall back to debug signing"
+          fi
+
       - name: Resolve version from tag
         id: ver
         run: |
@@ -37,6 +48,11 @@ jobs:
           echo "Release versionName=$VERSION_NAME versionCode=$VERSION_CODE"
 
       - name: Build release APK
+        env:
+          RELEASE_KEYSTORE_FILE: release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: >-
           ./gradlew assembleRelease --stacktrace --no-daemon
           -PversionName=${{ steps.ver.outputs.version_name }}

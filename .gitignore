@@ -7,6 +7,11 @@ app/build/
 *.dex
 dist/
 
+# Signing material (never commit keystores)
+*.jks
+*.keystore
+app/release.jks
+
 # Gradle
 .gradle/
 
