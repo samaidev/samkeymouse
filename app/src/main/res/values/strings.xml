@@ -8,6 +8,7 @@
     <string name="close">Close</string>
     <string name="connect">Connect</string>
     <string name="forget">Forget</string>
+    <string name="disconnect">Disconnect</string>
     <string name="connected">Connected</string>
     <string name="not_connected">Not connected</string>
     <string name="banner_hint">No device connected yet.</string>

@@ -8,6 +8,7 @@
     <string name="close">关闭</string>
     <string name="connect">连接</string>
     <string name="forget">忽略</string>
+    <string name="disconnect">断开</string>
     <string name="connected">已连接</string>
     <string name="not_connected">未连接</string>
     <string name="banner_hint">尚未连接任何设备。</string>
