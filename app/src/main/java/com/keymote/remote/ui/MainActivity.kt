@@ -99,8 +99,12 @@ fun MainScreen(vm: MainViewModel, onOpenSettings: () -> Unit) {
     }
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* 结果由各功能页按需再校验 */ }
-    LaunchedEffect(Unit) { permLauncher.launch(permissions) }
+    ) { /* 授权结果回来后再补拉起一次；未授权则由 start 内部回退 */ vm.ensureHidStarted() }
+    LaunchedEffect(Unit) {
+        permLauncher.launch(permissions)
+        // 幂等拉起键鼠服务：已在运行不重复启动；权限已授予的二次进入场景在此直接生效
+        vm.ensureHidStarted()
+    }
 
     Column(
         modifier = Modifier
