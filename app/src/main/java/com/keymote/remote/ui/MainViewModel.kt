@@ -85,8 +85,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (state is ConnState.Connected) {
                     hidController?.currentTarget()?.let { lastTarget = it }
                 }
+                // 服务就绪后，按自动重连开关回连最近一次 HID 配对设备，开箱即用
+                if (state == ConnState.HidReady && settings.autoReconnect) {
+                    paired.firstOrNull { it.kind == TransportKind.HID }?.let { connectHid(it) }
+                }
             }
         }
+    }
+
+    /** 幂等入口：App 启动时自动拉起键鼠服务，已在运行则不重复启动。 */
+    fun ensureHidStarted() {
+        if (hidController == null) startHid()
     }
 
     /** 停止 HID 服务并注销键鼠。 */
