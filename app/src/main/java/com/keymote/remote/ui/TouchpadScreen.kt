@@ -34,6 +34,9 @@ import com.keymote.remote.model.Frames
 import kotlin.math.abs
 import kotlin.math.hypot
 
+/** 手指移动多少像素换算为滚轮一格（notch）。HID 滚轮单位是格，不能把屏幕像素 1:1 当格数，否则滚得飞快。 */
+private const val SCROLL_PX_PER_NOTCH = 6f
+
 @Composable
 fun TouchpadScreen(vm: MainViewModel) {
     val s = vm.settings
@@ -85,6 +88,8 @@ fun TouchpadScreen(vm: MainViewModel) {
                             // 双指已转为滚动手势：抬起时不再触发右键
                             var scrollGesture = false
                             var downTime = 0L
+                            // 滚动余数累积：不足一格的像素位移先存着，凑满一格再发出，避免小位移被截断丢失、手感断续
+                            var scrollCarry = 0f
                             val dir = if (s.invertScroll) -1f else 1f
                             while (true) {
                                 val ev = awaitPointerEvent()
@@ -116,9 +121,12 @@ fun TouchpadScreen(vm: MainViewModel) {
                                                 scrollGesture = true
                                             val last = lastCenter
                                             if (last != null) {
-                                                val dy = (center.y - last.y) * s.scrollSpeed * dir
-                                                if (abs(dy) >= 0.5f)
-                                                    vm.send(Frames.scroll(0f, dy))
+                                                scrollCarry += (center.y - last.y) * s.scrollSpeed * dir
+                                                val notch = (scrollCarry / SCROLL_PX_PER_NOTCH).toInt()
+                                                if (abs(notch) >= 1) {
+                                                    vm.send(Frames.scroll(0f, notch.toFloat()))
+                                                    scrollCarry -= notch * SCROLL_PX_PER_NOTCH
+                                                }
                                             }
                                             lastCenter = center
                                         }
@@ -159,6 +167,7 @@ fun TouchpadScreen(vm: MainViewModel) {
                                         downSingle = null
                                         singleDragged = false
                                         scrollGesture = false
+                                        scrollCarry = 0f
                                     }
                                 }
                             }
@@ -173,11 +182,17 @@ fun TouchpadScreen(vm: MainViewModel) {
                     .width(56.dp)
                     .fillMaxHeight()
                     .pointerInput(s.scrollSpeed, s.invertScroll) {
+                        var barCarry = 0f
                         detectDragGestures(
                             onDrag = { change, drag ->
                                 change.consume()
                                 val dir = if (s.invertScroll) -1f else 1f
-                                vm.send(Frames.scroll(0f, drag.y * s.scrollSpeed * dir))
+                                barCarry += drag.y * s.scrollSpeed * dir
+                                val notch = (barCarry / SCROLL_PX_PER_NOTCH).toInt()
+                                if (abs(notch) >= 1) {
+                                    vm.send(Frames.scroll(0f, notch.toFloat()))
+                                    barCarry -= notch * SCROLL_PX_PER_NOTCH
+                                }
                             }
                         )
                     }
