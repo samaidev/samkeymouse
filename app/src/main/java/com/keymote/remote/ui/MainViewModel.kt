@@ -120,6 +120,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _conn.value = ConnState.Disconnected
     }
 
+    /** 断开当前已连接设备（HID 或局域网/SPP），但不停止 HID 键鼠服务。 */
+    fun disconnectCurrent() {
+        if (lastTarget?.kind == TransportKind.HID) {
+            hidController?.disconnectDevice()
+            lastTarget = null
+        } else {
+            disconnect()
+        }
+    }
+
     fun send(frame: JSONObject) {
         val c = hidController
         val useHid = c != null && (c.isHidConnected() || lastTarget?.kind == TransportKind.HID)

@@ -173,7 +173,8 @@ fun ConnectScreen(vm: MainViewModel) {
                 current = isCurrent,
                 connectEnabled = device.kind != TransportKind.HID || hidRunning,
                 onConnect = { vm.connect(device) },
-                onForget = { vm.forgetDevice(device.address) }
+                onForget = { vm.forgetDevice(device.address) },
+                onDisconnect = { vm.disconnectCurrent() }
             )
             Spacer(Modifier.height(8.dp))
         }
@@ -433,7 +434,8 @@ private fun PairedRow(
     current: Boolean,
     connectEnabled: Boolean = true,
     onConnect: () -> Unit,
-    onForget: () -> Unit
+    onForget: () -> Unit,
+    onDisconnect: () -> Unit
 ) {
     val kindText = stringResource(
         when (device.kind) {
@@ -463,7 +465,15 @@ private fun PairedRow(
                 onClick = onConnect
             )
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onForget) { Text(stringResource(R.string.forget), color = K.TextSecondary) }
+            if (current) {
+                TextButton(onClick = onDisconnect) {
+                    Text(stringResource(R.string.disconnect), color = K.TextSecondary)
+                }
+            } else {
+                TextButton(onClick = onForget) {
+                    Text(stringResource(R.string.forget), color = K.TextSecondary)
+                }
+            }
         }
     }
 }

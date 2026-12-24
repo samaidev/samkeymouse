@@ -171,6 +171,22 @@ class HidController(private val context: Context) {
         }
     }
 
+    /** 仅断开当前 HID 对端连接，保留 App 注册与 profile 就绪，服务回到待连态。 */
+    fun disconnectDevice() {
+        val dev = remote
+        ioExec.execute {
+            try { dev?.let { hid?.disconnect(it) } } catch (e: Exception) {
+                Log.w(TAG, "disconnect failed", e)
+            }
+        }
+        mainHandler.post {
+            remote = null
+            targetName = ""
+            // 兜底：若对端未回 STATE_DISCONNECTED，本地也回落待连/断开态
+            postState(if (started) ConnState.HidReady else ConnState.Disconnected)
+        }
+    }
+
     /** 当前已建立 HID 连接的对端；未连接返回 null。 */
     fun currentTarget(): DeviceTarget? {
         val dev = remote ?: return null
